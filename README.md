@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 제로 사전 신청 페이지
 
-## Getting Started
+개인 금융 에이전트 "제로"의 수요를 확인하기 위한 랜딩 페이지입니다. 제품은 아직 없고, 사전 신청만 받습니다.
 
-First, run the development server:
+## 실행
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+로컬에서는 등록 내용이 `.data/waitlist.jsonl`에 쌓입니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 배포 전 설정 (`.env.example` 참고)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 변수 | 용도 |
+|---|---|
+| `WAITLIST_WEBHOOK_URL` | 등록을 받을 Google Apps Script 웹 앱 주소. 운영 환경에서 비어 있으면 등록이 실패로 표시됩니다. |
+| `WAITLIST_WEBHOOK_SECRET` | 아래 스크립트의 `SECRET`과 같은 값 |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | PostHog 프로젝트 토큰. 비우면 분석을 보내지 않습니다. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | 개인정보 삭제 요청을 받을 이메일 |
 
-## Learn More
+### Google Sheet 연결
 
-To learn more about Next.js, take a look at the following resources:
+1. 새 시트를 만들고 첫 행에 `ts, contact, type, source, jobs_viewed`를 적습니다.
+2. 확장 프로그램 > Apps Script에 아래 코드를 붙여 넣습니다.
+3. 배포 > 새 배포 > 웹 앱, 액세스 권한 "모든 사용자"로 배포하고 주소를 `WAITLIST_WEBHOOK_URL`에 넣습니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```js
+const SECRET = "여기에 임의의 긴 문자열";
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+function doPost(e) {
+  const d = JSON.parse(e.postData.contents);
+  if (d.secret !== SECRET) return ContentService.createTextOutput("forbidden");
+  SpreadsheetApp.getActiveSheet().appendRow([d.ts, "'" + d.contact, d.type, d.source, d.jobs_viewed]);
+  return ContentService.createTextOutput("ok");
+}
+```
 
-## Deploy on Vercel
+## 측정하는 것
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| PostHog 이벤트 | 의미 |
+|---|---|
+| `job_card_opened` (`job`, `position`) | 방문자가 연 일 카드 |
+| `mock_approval_clicked` (`job`, `choice`, `where`) | 예시 화면의 승인 버튼을 누름 |
+| `waitlist_submitted` (`source`, `contact_type`, `jobs_viewed`) | 사전 신청 완료. 연락처는 PostHog로 보내지 않습니다. |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+시트의 `jobs_viewed` 열에도 등록 전에 열어 본 일이 함께 남습니다.
+
+## 출처
+
+`public/3d/`의 입체 아이콘은 Microsoft [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)(MIT License)에서 가져왔습니다.

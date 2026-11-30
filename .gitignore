@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local signups and browser captures
+/.data/
+/.playwright-mcp/
+!.env.example
