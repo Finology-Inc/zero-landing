@@ -19,7 +19,10 @@ export const metadata: Metadata = {
     description: "제로가 먼저 챙기고, 승인만 받아요. 사전 신청 받는 중.",
     locale: "ko_KR",
     type: "website",
+    url: "/",
+    siteName: "제로",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
