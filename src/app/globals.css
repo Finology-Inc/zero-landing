@@ -1285,6 +1285,16 @@ h2 + .lede {
   --delay: -1.96s;
 }
 
+.todo-list li:nth-child(13) {
+  --x: 50%;
+  --y: 94%;
+  --r: -2deg;
+  --s: 0.96;
+  --ry: 0deg;
+  --float: 6.52s;
+  --delay: -2.2s;
+}
+
 .todo-band {
   overflow-x: clip;
 }
@@ -1929,6 +1939,10 @@ h2 + .lede {
     height: 660px;
     perspective: 800px;
   }
+  /* 열세 번째 카드가 아래로 조금 나오므로 그만큼 자리를 둡니다. */
+  .todo + .col {
+    margin-top: 72px;
+  }
   .todo-list li {
     padding: 9px 10px 9px 11px;
     gap: 7px;
@@ -2028,6 +2042,13 @@ h2 + .lede {
     --r: -4deg;
     --s: 0.94;
     --ry: -12deg;
+  }
+  .todo-list li:nth-child(13) {
+    --x: 50%;
+    --y: 106%;
+    --r: 2deg;
+    --s: 0.96;
+    --ry: 0deg;
   }
   /* 좁은 화면에서는 승인 버튼을 가리지 않도록 휴대폰 위쪽 모서리에 둡니다. */
   .prop {

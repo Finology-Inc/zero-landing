@@ -45,6 +45,12 @@ const HELD: Record<Held, React.ReactNode> = {
     </>
   ),
   jeonse: <path d="M-6.5 0.5 L0 -6 L6.5 0.5 M-4.3 -0.5 V6 H4.3 V-0.5" />,
+  cheongyak: (
+    <>
+      <circle cx="-2.6" cy="-2.6" r="3.4" />
+      <path d="M-0.2 -0.2 L6 6 M3.4 3.4 L5.4 1.4" />
+    </>
+  ),
   insurance: <path d="M0 -6 V6 M-6 0 H6" />,
   fine: <path d="M0 -6 V1.5 M0 5.5 V5.6" />,
   check: <path d="M-5.5 0.5 L-1.5 4.5 L6 -4" />,

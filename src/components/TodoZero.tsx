@@ -16,6 +16,7 @@ const TODO: Partial<Record<JobId, string>> = {
   hidden: "숨은 돈 찾기",
   bills: "세금·공과금 내기",
   jeonse: "전세 만기 챙기기",
+  cheongyak: "청약 신청하기",
   insurance: "실손보험 청구",
   fine: "과태료 내기",
 };

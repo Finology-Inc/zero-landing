@@ -9,6 +9,7 @@ export type JobId =
   | "hidden"
   | "bills"
   | "jeonse"
+  | "cheongyak"
   | "insurance"
   | "fine";
 
@@ -231,6 +232,24 @@ export const JOBS: Job[] = [
       title: "계약 종료 통지 보내기",
       detail: "만기 2개월 전까지 알려야 해요",
       action: "문자 확인하기",
+    },
+  },
+  {
+    id: "cheongyak",
+    name: "청약 신청",
+    tagline: "내 조건에 맞는 공고, 마감 전에",
+    color: "#9c6b4a",
+    status: "조건에 맞는 청약 공고가 나왔어요",
+    question: "내 가점으로 될까?",
+    messages: [
+      "조건에 맞는 청약 공고가 나왔어요. 전용 59㎡, 접수는 12월 8일 하루뿐이에요.",
+      "가점은 42점이에요. 근처 비슷한 단지의 당첨 최저 가점이 38~45점이라 해볼 만해요. 청약통장 예치금도 기준을 넘겨요.",
+    ],
+    checks: ["청약통장 납입 횟수·예치금 확인", "무주택 기간·부양가족 가점 계산"],
+    approval: {
+      title: "1순위 청약 신청 · 59㎡A",
+      detail: "12월 8일 접수 · 당첨자 발표 12월 16일",
+      action: "신청하기",
     },
   },
   {

@@ -134,15 +134,23 @@ export default function Home() {
 
         <section className="band">
           <div className="col center">
-            <h2>제로마다 맡은 일이 있어요</h2>
-            <p className="lede">금액이 큰 일부터 자잘한 일까지, 열두 가지를 나눠 맡아요.</p>
+            <h2>
+              제로로 금융의 모든 것을
+              <br />
+              쉽게 처리하세요
+            </h2>
+            <p className="lede">금액이 큰 일부터 자잘한 일까지, 열세 가지를 나눠 맡아요.</p>
           </div>
           <Showcase />
           <p className="example-note">예시 화면이에요. 금액과 조건은 사람마다 달라요.</p>
         </section>
 
         <section className="band col">
-          <h2 className="center">시작은 한 번, 그다음은 승인만</h2>
+          <h2 className="center">
+            처음에 한 번 연결하면,
+            <br />
+            나머지는 제로가 해요
+          </h2>
           <Steps />
         </section>
 
