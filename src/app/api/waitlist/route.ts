@@ -2,8 +2,17 @@ import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { parseContact } from "@/lib/contact";
 import { JOBS } from "@/lib/jobs";
+import { CODE_PATTERN, DEV_FILE, codeFor, getStanding } from "@/lib/waitlist";
 
 const JOB_IDS = new Set<string>(JOBS.map((j) => j.id));
+
+/** 이미 신청한 사람이 다시 들어왔을 때, 초대 코드로 지금의 대기 순서를 알려줍니다. */
+export async function GET(request: Request) {
+  const code = new URL(request.url).searchParams.get("code") ?? "";
+  if (!CODE_PATTERN.test(code)) return Response.json({ error: "invalid_code" }, { status: 400 });
+  const standing = await getStanding(code);
+  return Response.json({ ok: true, ...standing }, { headers: { "cache-control": "no-store" } });
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -13,7 +22,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid_body" }, { status: 400 });
   }
 
-  const { contact, consent, source, jobsViewed, visitorId } = (body ?? {}) as Record<string, unknown>;
+  const { contact, consent, source, jobsViewed, visitorId, ref } = (body ?? {}) as Record<string, unknown>;
 
   const parsed = typeof contact === "string" ? parseContact(contact) : null;
   if (!parsed) return Response.json({ error: "invalid_contact" }, { status: 400 });
@@ -28,6 +37,12 @@ export async function POST(request: Request) {
       ? jobsViewed.filter((j): j is string => typeof j === "string" && JOB_IDS.has(j)).join(",")
       : "",
   };
+
+  // 초대 코드. 자기 코드로 자기를 초대한 경우는 세지 않습니다.
+  const code = codeFor(row.contact);
+  const referredBy = typeof ref === "string" && CODE_PATTERN.test(ref) && ref !== code ? ref : "";
+  const done = async (extra?: Record<string, unknown>) =>
+    Response.json({ ok: true, ...extra, ...(code ? { code, ...(await getStanding(code)) } : {}) });
 
   // 사전 신청은 PostHog에 보관합니다. 브라우저가 아니라 서버에서 보내므로 광고 차단기에 막히지 않습니다.
   // 방문자의 익명 ID에 붙여 보내서, 신청 전에 본 내용과 한 사람으로 이어집니다.
@@ -55,6 +70,8 @@ export async function POST(request: Request) {
             contact_type: row.type,
             source: row.source,
             jobs_viewed: row.jobs_viewed ? row.jobs_viewed.split(",") : [],
+            ...(code ? { ref_code: code } : {}),
+            ...(referredBy ? { referred_by: referredBy } : {}),
             $set: { waitlist_contact: row.contact, waitlist_contact_type: row.type },
             $set_once: { waitlist_signed_up_at: row.ts },
           },
@@ -87,7 +104,7 @@ export async function POST(request: Request) {
     if (failed.length === results.length) {
       return Response.json({ error: "store_failed" }, { status: 502 });
     }
-    return Response.json({ ok: true });
+    return done();
   }
 
   // 저장할 곳이 없는 상태. 운영 환경에서는 신청을 조용히 버리지 않고 실패로 알립니다.
@@ -96,8 +113,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "store_not_configured" }, { status: 503 });
   }
 
-  const dir = path.join(process.cwd(), ".data");
-  await mkdir(dir, { recursive: true });
-  await appendFile(path.join(dir, "waitlist.jsonl"), JSON.stringify(row) + "\n");
-  return Response.json({ ok: true, dev: true });
+  await mkdir(path.dirname(DEV_FILE), { recursive: true });
+  await appendFile(DEV_FILE, JSON.stringify({ ...row, code, referred_by: referredBy }) + "\n");
+  return done({ dev: true });
 }

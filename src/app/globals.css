@@ -406,14 +406,85 @@ h2 + .lede {
 }
 
 .waitlist-done {
+  background: var(--tile);
+  border-radius: 24px;
+  padding: 12px;
+  text-align: left;
+  width: min(100%, 440px);
+}
+
+.done-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--tile);
-  border-radius: 24px;
-  padding: 12px 22px 12px 12px;
-  text-align: left;
-  max-width: 440px;
+  padding-right: 10px;
+}
+
+/* 대기 순서: 완료 칸 안에서 가장 크게 읽히는 한 줄. */
+.done-rank {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 14px 18px;
+  background: #fff;
+  border-radius: 16px;
+}
+
+.done-rank span {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.done-rank strong {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.done-invite {
+  margin-top: 10px;
+  padding: 2px 6px 4px;
+}
+
+.done-invite p {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.done-invite p strong {
+  color: var(--ink);
+}
+
+.invite-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.invite-row input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
+.invite-row .btn {
+  flex: none;
+  height: 44px;
+  padding: 0 18px;
+  font-size: 14.5px;
 }
 
 .done-bean {
