@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { parseContact } from "@/lib/contact";
-import { getViewedJobs, track } from "@/lib/track";
+import { getViewedJobs, getVisitorId, track } from "@/lib/track";
 import { Bean } from "./Bean";
 
 const DONE_KEY = "zero_waitlist_done";
@@ -51,7 +51,13 @@ export function WaitlistForm({ source }: { source: string }) {
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ contact: value, consent: true, source, jobsViewed }),
+        body: JSON.stringify({
+          contact: value,
+          consent: true,
+          source,
+          jobsViewed,
+          visitorId: getVisitorId(),
+        }),
       });
       if (!res.ok) throw new Error(String(res.status));
     } catch {
@@ -61,7 +67,7 @@ export function WaitlistForm({ source }: { source: string }) {
       return;
     }
 
-    // 연락처 자체는 분석 도구로 보내지 않습니다.
+    // 연락처는 서버가 보관용으로 따로 보냅니다. 브라우저에서 보내는 이 이벤트에는 넣지 않습니다.
     track("waitlist_submitted", { source, contact_type: contact.type, jobs_viewed: jobsViewed });
     try {
       localStorage.setItem(DONE_KEY, "1");

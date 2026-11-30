@@ -32,3 +32,13 @@ export function markJobViewed(id: string) {
     // 저장소를 쓸 수 없어도 계속 진행합니다.
   }
 }
+
+/** 분석 도구가 이 방문자에게 붙인 익명 ID. 사전 신청을 그 전의 행동과 잇는 데 씁니다. */
+export function getVisitorId(): string | undefined {
+  if (!process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) return undefined;
+  try {
+    return posthog.get_distinct_id();
+  } catch {
+    return undefined;
+  }
+}
